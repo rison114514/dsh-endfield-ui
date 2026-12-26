@@ -14,6 +14,7 @@ window.__ModuleLoader__.load({
       '--dsw-alias-bg-layer-1': pair('#fafbf7', '#111418'),
       '--dsw-alias-bg-layer-2': pair('#f1f3ee', '#181c20'),
       '--dsw-alias-bg-layer-3': pair('#e7eae5', '#20252a'),
+      '--dsw-alias-bg-layer-4': pair('#dfe3de', '#2b3035'),
       '--dsw-alias-bg-module-platform': pair('#e9ece7', '#171b1f'),
       '--dsw-alias-bg-multi-select': pair('#dfe3de', '#22272c'),
       '--dsw-alias-bg-overlay': pair('#ffffff', '#22272c'),
@@ -39,11 +40,16 @@ window.__ModuleLoader__.load({
       '--dsw-alias-label-tertiary': pair('#687177', '#858c92'),
       '--dsw-alias-label-caption': pair('#7b848a', '#6f777d'),
       '--dsw-alias-label-dimmed': pair('#a8afad', '#555c62'),
+      '--dsw-alias-link': pair('#665f00', '#fff44f'),
+      '--dsw-alias-menu-icon': pair('#4d555b', '#c7cbc6'),
+      '--dsw-alias-menu-group-header-fill': pair('#e7eae5', '#20252a'),
       '--dsw-alias-button-primary-fill': pair('#fff44f'),
       '--dsw-alias-button-primary-hover': pair('#e2d800'),
       '--dsw-alias-button-primary-dimmed': pair('#d8d7af', '#4b4a29'),
       '--dsw-alias-button-contrast-fill': pair('#333a3f', '#f5f6f2'),
       '--dsw-alias-button-elevated-fill': pair('#fafbf7', '#23282d'),
+      '--dsw-alias-button-tool-bar-fill': pair('rgba(17, 20, 23, 0.08)', 'rgba(255, 255, 255, 0.12)'),
+      '--dsw-alias-button-tool-bar-hover': pair('rgba(17, 20, 23, 0.14)', 'rgba(255, 255, 255, 0.18)'),
       '--dsw-alias-button-floating-fill': pair('#ecefea', '#20252a'),
       '--dsw-alias-button-floating-hover': pair('#dfe3de', '#30363c'),
       '--dsw-alias-button-ghost-active-border': pair('#665f00', '#fff44f'),
@@ -74,6 +80,7 @@ window.__ModuleLoader__.load({
       '--dsw-alias-state-warn-secondary': pair('#8a8000', '#d9cd00'),
       '--dsw-alias-state-warn-tertiary': pair('rgba(126, 117, 0, 0.13)', 'rgba(255, 244, 79, 0.12)'),
       '--dsw-alias-toast-bg': pair('#333a3f', '#20252a'),
+      '--dsw-alias-toast-label': pair('#f5f6f2'),
       '--dsw-alias-tooltip-bg': pair('#20252a', '#111418'),
       '--dsw-specific-menu': pair('#ffffff', '#1b2024'),
       '--dsw-specific-sidebar-fill': pair('#e9ece7', '#0d1013'),
@@ -85,6 +92,74 @@ window.__ModuleLoader__.load({
       '--dsw-specific-selector': pair('#e7eae5', '#2b3035'),
       '--dsw-specific-bubble': pair('#e8ecf2', '#20252a'),
       '--dsw-specific-bubble-highlight': pair('#d8dee8', '#30363c'),
+    }
+
+    // A host preview can paint a light card inside the dark right workbench.
+    // The inherited yellow accent tokens then become yellow text on white.
+    // Check the rendered pair, including portals, after host components mount
+    // and after theme changes. Mark only the offending foreground element;
+    // changing a whole preview would also recolor its dark nested controls.
+    function installLightSurfaceAccentGuard() {
+      const marker = 'data-endfield-dark-accent'
+      const parse = (value) => value.match(/^rgba?\(([^)]+)\)$/)?.[1].split(',').map(Number)
+      const luminance = (parts) => {
+        const channels = parts.slice(0, 3).map((v) => {
+          const c = v / 255
+          return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4
+        })
+        return channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722
+      }
+      const paintedSurface = (element) => {
+        for (let node = element; node instanceof Element; node = node.parentElement) {
+          const style = getComputedStyle(node)
+          const color = parse(style.backgroundColor)
+          if (color && (color[3] ?? 1) >= .8) return color
+          if (style.backgroundImage !== 'none') return null // an image needs visual review
+        }
+        return [255, 255, 255]
+      }
+      let pending = 0
+      const audit = () => {
+        pending = 0
+        const root = document.body
+        if (!root) return
+        for (const element of root.querySelectorAll('*')) {
+          if (!(element instanceof HTMLElement || element instanceof SVGElement)) continue
+          if (element.closest('iframe, [data-endfield-booting]')) continue
+          element.removeAttribute(marker)
+          element.removeAttribute('data-endfield-dark-ink')
+          const style = getComputedStyle(element)
+          const isForeground = element instanceof SVGElement || element.childNodes.length === 0 ||
+            Array.from(element.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim())
+          if (!isForeground) continue
+          const foreground = parse(style.webkitTextFillColor === 'currentcolor' ? style.color : style.webkitTextFillColor) || parse(style.color)
+          const background = paintedSurface(element)
+          if (!foreground || !background || luminance(background) < .72) continue
+          const ratio = (luminance(background) + .05) / (luminance(foreground) + .05)
+          if (ratio >= 4.5) continue
+          const yellow = foreground[0] >= 180 && foreground[1] >= 150 && foreground[2] <= 170
+          element.setAttribute(yellow ? marker : 'data-endfield-dark-ink', '')
+        }
+      }
+      const schedule = () => {
+        if (!pending) pending = window.setTimeout(audit, 120)
+      }
+      const observer = new MutationObserver((records) => {
+        if (records.some((record) => ![marker, 'data-endfield-dark-ink'].includes(record.attributeName))) schedule()
+      })
+      observer.observe(document.body, {
+        subtree: true, childList: true, attributes: true,
+        attributeFilter: ['class', 'style', 'data-ds-dark-theme', marker, 'data-endfield-dark-ink'],
+      })
+      schedule()
+      return () => {
+        observer.disconnect()
+        window.clearTimeout(pending)
+        document.querySelectorAll(`[${marker}], [data-endfield-dark-ink]`).forEach((element) => {
+          element.removeAttribute(marker)
+          element.removeAttribute('data-endfield-dark-ink')
+        })
+      }
     }
 
     // Shikitor 1.0.2 remains the sole owner of sender projection, selection
@@ -289,6 +364,26 @@ window.__ModuleLoader__.load({
       },
     }
 
+    // dsh >= 0.2 dropped `current` from the `sessions.list` snapshot (removed in
+    // dsh-api-session-controller@0.2.0-rc.1). The current session is now the one
+    // retained by the main view; this mirrors the official lookup used across the
+    // 0.3.x client: Object.values(list.byId).find(r => (r.retainedBy.mainView ?? 0) > 0).
+    // `state.current` stays as a legacy fallback for older hosts.
+    function readCurrentSessionId(state) {
+      if (!state) return undefined
+      if (typeof state.current === 'string' && state.current) return state.current
+      const byId = state.byId
+      if (!byId || typeof byId !== 'object') return undefined
+      let bestId
+      let bestSeen = 0
+      for (const key of Object.keys(byId)) {
+        const row = byId[key]
+        const seen = row && row.retainedBy && typeof row.retainedBy.mainView === 'number' ? row.retainedBy.mainView : 0
+        if (seen > bestSeen) { bestSeen = seen; bestId = (row && typeof row.id === 'string' && row.id) || key }
+      }
+      return bestId
+    }
+
     function connectRing(ctx) {
       let listUnsub = null
       let projUnsub = null
@@ -321,7 +416,7 @@ window.__ModuleLoader__.load({
         if (!sessions || !sessions.list) { scheduleRetry(); return }
         let state
         try { state = typeof sessions.list.getSnapshot === 'function' ? sessions.list.getSnapshot() : undefined } catch (e) { state = undefined }
-        const id = state && state.current
+        const id = readCurrentSessionId(state)
         if (id !== currentId) {
           currentId = id
           if (projUnsub) { try { projUnsub() } catch (e) {} projUnsub = null }
@@ -707,7 +802,7 @@ window.__ModuleLoader__.load({
       const bindCurrent = () => {
         let state
         try { state = ctx.sessions.list.getSnapshot() } catch (e) { state = undefined }
-        const nextId = state && state.current
+        const nextId = readCurrentSessionId(state)
         if (nextId === currentId && currentFace) { update(); return }
         if (projectionUnsub) { try { projectionUnsub() } catch (e) {} projectionUnsub = null }
         currentId = nextId
@@ -819,7 +914,7 @@ window.__ModuleLoader__.load({
         // Keep the stylesheet URL release-addressable.  Electron/Chromium can
         // otherwise retain an older theme.css across local same-version
         // rebuilds, making visual hotfixes appear to have no effect.
-        link.href = '/endfield-ui/theme.css?v=1.1.0-dsh-0.2-sidebar-0.24-r5'
+        link.href = '/endfield-ui/theme.css?v=1.3.0'
         link.dataset.plugin = '@rison/dsh-endfield-ui'
         document.head.appendChild(link)
         return () => { link.remove() }
@@ -829,6 +924,8 @@ window.__ModuleLoader__.load({
         () => ctx.theme.overrideTokens('@rison/dsh-endfield-ui', tokens),
         'endfield-ui: theme tokens',
       )
+
+      ctx.effect(installLightSurfaceAccentGuard, 'endfield-ui: light-surface accent guard')
 
       // Subscribe the bottom-right ring to the official `contextPressure`
       // projection so it shows the session's real token occupancy, not a mock.

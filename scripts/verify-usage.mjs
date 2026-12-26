@@ -16,7 +16,7 @@
  *
  * 用法：
  *   node scripts/verify-usage.mjs [plugin-tgz-or-dir]
- *   默认 plugin-tgz-or-dir = endfield-ui-plugin/rison-dsh-endfield-ui-1.1.0.tgz
+ *   默认 plugin-tgz-or-dir = endfield-ui-plugin/rison-dsh-endfield-ui-1.3.0.tgz
  */
 
 import { spawn, spawnSync } from 'node:child_process'
@@ -26,12 +26,12 @@ import { join, dirname, isAbsolute, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const TARGET_INPUT = process.argv[2] || join(ROOT, 'endfield-ui-plugin', 'rison-dsh-endfield-ui-1.1.0.tgz')
+const TARGET_INPUT = process.argv[2] || join(ROOT, 'endfield-ui-plugin', 'rison-dsh-endfield-ui-1.3.0.tgz')
 const TARGET = isAbsolute(TARGET_INPUT) ? TARGET_INPUT : resolve(process.cwd(), TARGET_INPUT)
 const DSH_BIN = process.env.DSH_BIN || 'dsh'
 const PLUGIN_NAME = '@rison/dsh-endfield-ui'
 const SIDEBAR_NAME = 'dsh-better-sidebar'
-const SIDEBAR_VERSION = '0.24.1'
+const SIDEBAR_VERSION = '0.33.0'
 const NODE_LINKER = process.env.DSH_TEST_NODE_LINKER || 'isolated'
 const WITH_SIDEBAR = process.env.DSH_TEST_WITH_SIDEBAR !== '0'
 const PORT_TIMEOUT_MS = 30000
@@ -192,7 +192,7 @@ async function main() {
     ok('首屏 HTML 含 endfield 字样（bundle 已激活）', /endfield/i.test(idx.body), `len=${idx.body.length}`)
 
     // 7. theme.css 内容
-    const css = await get(`${url}/endfield-ui/theme.css`)
+    const css = await get(`${url}/endfield-ui/theme.css`, cookie)
     ok('GET /endfield-ui/theme.css → 200', css.status === 200, `status=${css.status}`)
     ok('theme.css 含终末地标记（#fff44f / .ef-overlay / --ef-yellow）',
       css.ok && css.body.includes('#fff44f') && css.body.includes('.ef-overlay') && css.body.includes('--ef-yellow'),
@@ -216,7 +216,7 @@ async function main() {
       css.ok
         && css.body.includes('width: var(--dsh-sidebar-width, 0px)')
         && !/\[data-dsh-better-sidebar\]\s*>\s*\*\s*\{[^}]*position\s*:/s.test(css.body),
-      '右栏几何结构完全交还 better-sidebar 0.24.1')
+      '右栏几何结构完全交还 better-sidebar 0.33.0')
     ok('右栏滚动链隔离，整页不再跟随下滚',
       css.ok
         && /html,\s*\nbody\s*\{[^}]*overflow:\s*hidden\s*!important[^}]*overscroll-behavior:\s*none/s.test(css.body)
@@ -314,11 +314,12 @@ async function main() {
     ok('设置页根卡片、派生弹窗与菜单共享暗色高对比语义色',
       css.ok
         && /\[data-endfield-settings-surface\]\s*\{[^}]*--dsw-alias-label-primary:\s*#f3f4ef[^}]*--dsw-alias-label-secondary:\s*#b9bfbd[^}]*--dsw-alias-label-error:\s*#ff8585/s.test(css.body)
+        && /\[data-endfield-settings-surface\]\s*\{[^}]*--dsw-alias-settings-card-fill:\s*#181c20[^}]*--dsw-alias-settings-card-stroke:\s*rgba\(255,244,79,\.22\)/s.test(css.body)
         && /\[data-endfield-settings-surface="derived"\]\s*\{[^}]*background:\s*#15191d\s*!important/s.test(css.body)
         && /\[data-endfield-settings-surface="popup"\]\s*\{[^}]*background:\s*#20252a\s*!important/s.test(css.body)
         && /\[data-endfield-settings-surface\] :is\(input, textarea, select\)\s*\{[^}]*-webkit-text-fill-color:\s*var\(--dsw-alias-label-primary\)\s*!important/s.test(css.body)
         && !/settings\.header[^}]+\) button\s*\{\s*color:\s*inherit/s.test(css.body),
-      '不再用 blanket button 规则破坏反色按钮；portal surface 由运行时标记继承同一色板')
+      '设置专用卡片 token 固定为暗底浅字；portal surface 由运行时标记继承同一色板')
     ok('Shikitor 接管后隐藏原生 textarea 文字，斜杠命令只绘制一层',
       css.ok
         && /textarea\.shikitor-input--attached\s*\{[^}]*color:\s*transparent\s*!important[^}]*-webkit-text-fill-color:\s*transparent\s*!important[^}]*background:\s*transparent\s*!important/s.test(css.body)
@@ -331,6 +332,14 @@ async function main() {
         && /\[data-approval-key\] \[data-approval-scroll\],[\s\S]*?color:\s*#111417\s*!important/s.test(css.body)
         && /\[data-approval-key\] button\s*\{[^}]*color:\s*#111417\s*!important/s.test(css.body),
       '审批卡片以 data-approval-key 稳定锚点隔离，不修改对话区全局 token')
+    ok('用户问答卡片跨 Desktop 构建保持浅底深字',
+      css.ok
+        && /\[data-question-key\] > section\s*\{[^}]*--dsw-alias-label-primary:\s*#111417[^}]*--dsw-alias-label-tertiary:\s*#535c61[^}]*background:\s*#f5f6f2\s*!important/s.test(css.body)
+        && /\[data-question-key\] > section\s*\{[^}]*--dsw-specific-sidebar-nav-item-active-accent:\s*rgba\(255,244,79,\.7\)[^}]*--dsw-alias-button-info-fill:\s*#111417/s.test(css.body)
+        && css.body.includes('[data-question-key] [data-question-scroll] [role="radio"] > span:first-child')
+        && css.body.includes('[data-question-key] textarea::placeholder')
+        && !/\.Mbwy4a_[A-Za-z]+\s*\{/.test(css.body),
+      '使用 data-question-key 等稳定锚点；不依赖官方 Desktop 与 Web 不同的 CSS Module 前缀')
 
     // 8. 新版 Harness 会在首屏 manifest 中为 client 入口生成带 rev 的路由。
     const clientPath = idx.body.match(/"id":"@rison\/dsh-endfield-ui","url":"([^"]+)"/)?.[1]
@@ -343,7 +352,7 @@ async function main() {
     if (existsSync(clientFile)) {
       const c = readFileSync(clientFile, 'utf8')
       // 真实数据源：订阅官方 contextPressure 投影（faceOf），而非 DOM 扒取(JObwrW) 或 sin 模拟。
-      clientOk = c.includes('@rison/dsh-endfield-ui') && c.includes('overrideTokens') && c.includes("'/endfield-ui/theme.css?v=1.1.0-dsh-0.2-sidebar-0.24-r5'")
+      clientOk = c.includes('@rison/dsh-endfield-ui') && c.includes('overrideTokens') && c.includes("'/endfield-ui/theme.css?v=1.3.0'")
         && c.includes('ContextRing') && c.includes('ef-context-ring')
         && c.includes('connectRing') && c.includes("faceOf('contextPressure')")
         && c.includes("registerTab({") && c.includes("id: 'endfield:objective'")
@@ -414,7 +423,7 @@ async function main() {
     let allAssets = true
     const assetDetail = []
     for (const a of assets) {
-      const r = await get(`${url}${a}`)
+      const r = await get(`${url}${a}`, cookie)
       const good = r.status === 200 && /image|svg|font/.test(r.ct)
       if (!good) { allAssets = false; assetDetail.push(`${a}=${r.status}/${r.ct}`) }
     }

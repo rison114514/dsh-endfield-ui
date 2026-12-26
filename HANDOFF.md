@@ -1,10 +1,12 @@
 # DSH 终末地风格插件交接文档
 
-> 最后更新：2026-10-09
+> 最后更新：2026-10-18
 >
-> 当前版本：`1.1.0`
+> 当前发布版本：`1.3.0`（官方 Desktop 插件包）
 >
-> 兼容基线：DSH `0.2.0-rc.2`、`dsh-better-sidebar@0.24.1`
+> 兼容基线：DSH `0.2.2-rc.3` 至 `0.2.x`、`dsh-better-sidebar@0.33.0`
+
+视觉与兼容性问题的已验证经验统一记录在 [`lesson.md`](./lesson.md)；修改设置页、输入框或工作台主题前应先阅读对应条目。
 
 ## 当前交付边界
 
@@ -20,13 +22,13 @@
 官方 Desktop：
 
 ```bash
-dsh plugin --profile desktop add dsh-better-sidebar@0.24.1 ./rison-dsh-endfield-ui-1.1.0.tgz
+dsh plugin --profile desktop add dsh-better-sidebar@0.33.0 ./rison-dsh-endfield-ui-1.3.0.tgz
 ```
 
 Web：
 
 ```bash
-dsh plugin --profile web add dsh-better-sidebar@0.24.1 ./rison-dsh-endfield-ui-1.1.0.tgz
+dsh plugin --profile web add dsh-better-sidebar@0.33.0 ./rison-dsh-endfield-ui-1.3.0.tgz
 dsh web
 ```
 
@@ -55,6 +57,7 @@ endfield-ui-plugin/
 - `dsh-shikitor@1.0.2` 不兼容 DSH 0.2，不应自动安装或挂载。
 - 不修改、移动、清空或重建用户的 `.dsh` 会话和配置。
 - 升级 DSH 或 better-sidebar 前必须重新验证，不得直接提升 `latest`。
+- DSH `0.2.1` 移除了旧 `webRuntime` 服务；`dsh-better-sidebar@0.24.1` 的客户端虽显示，Host 却会“等待依赖”，文件区返回 HTTP 405。不要只凭右栏存在判断插件正常，必须核对 Host 运行状态和文件列表；本地修复改为 `0.28.0`。
 
 ## 发布流程
 

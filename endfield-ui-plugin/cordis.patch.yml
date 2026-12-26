@@ -1,4 +1,4 @@
-# Endfield visual adapter for DSH 0.2.0-rc.2.
+# Endfield visual adapter for DSH 0.2.2-rc.3 through 0.2.x.
 #
 # dsh-better-sidebar is deliberately NOT mounted from this bundle. DSH scans
 # client modules from root profile entries, so mounting a transitive dependency

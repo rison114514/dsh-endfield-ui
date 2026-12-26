@@ -35,6 +35,19 @@
   --ef-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 5px 6px 0 rgba(0,0,0,.55), 7px 8px 0 rgba(255,244,79,.12), 0 18px 36px rgba(0,0,0,.3);
 }
 
+/* Last-resort guard for host previews that create a light island under the
+   Endfield workbench's dark palette. The client marks rendered foreground
+   below 4.5:1 against a solid light surface; yellow keeps a dark gold hue. */
+:is(body, #root) [data-endfield-dark-accent] {
+  color: #665f00 !important;
+  -webkit-text-fill-color: #665f00 !important;
+}
+
+:is(body, #root) [data-endfield-dark-ink] {
+  color: #111417 !important;
+  -webkit-text-fill-color: #111417 !important;
+}
+
 /* DSH's official theme presenter exposes the resolved scheme with the stable
    body[data-ds-dark-theme] attribute (`system` has already resolved to one of
    these modes). Endfield uses a dark conversation plate and a paper composer
@@ -92,7 +105,11 @@ body {
 }
 
 body {
-  color: #f5f6f2;
+  /* The outer document also hosts light-mode portals. A fixed white body
+     foreground leaks into any new official card that has not declared its
+     own color, even while its surface remains paper-white. Dark Endfield
+     regions declare their own foreground at their surface boundary below. */
+  color: var(--dsw-alias-label-primary);
   font-family: "EF Harmony", "PingFang SC", sans-serif !important;
   letter-spacing: .005em;
 }
@@ -176,10 +193,11 @@ code {
   --dsw-alias-label-primary-dimmed: #bdc3c1;
   --dsw-alias-label-secondary: #969e9d;
   --dsw-alias-label-tertiary: #747d7d;
-  --dsw-alias-label-caption: #626b6c;
+  --dsw-alias-label-caption: #a0a8a6;
   --dsw-alias-border-l1: rgba(255,255,255,.09);
   --dsw-alias-border-l2: rgba(255,255,255,.18);
   --dsw-alias-button-elevated-fill: rgba(9,11,12,.58);
+  --dsw-alias-button-floating-fill: #24292e;
   --dsw-alias-button-floating-hover: rgba(255,244,79,.18);
   --dsw-alias-interactive-bg-hover: rgba(255,255,255,.065);
   --dsw-specific-sidebar-nav-item-active: rgba(255,244,79,.92);
@@ -187,6 +205,46 @@ code {
   --dsw-specific-sidebar-fill: #1a1d1f;
   --dsh-scrollbar-thumb: rgba(213,219,216,.24);
   --dsh-scrollbar-thumb-hover: rgba(255,244,79,.66);
+}
+
+/* The official Desktop frame mounts the left column through a native grid;
+   its injected SidebarRoot is not always inside the legacy data-slot anchor.
+   Give that column the same paired dark surface/label tokens. This prevents
+   the native New Session button from taking a light-mode elevated fill while
+   the Endfield sidebar supplies light text. */
+#root [style*="grid-template-columns"]:has(> [data-rightbar-col]) > :first-child {
+  color-scheme: dark;
+  --dsw-alias-bg-base: #171b1f;
+  --dsw-alias-bg-layer-1: #1b2024;
+  --dsw-alias-bg-layer-2: #24292e;
+  --dsw-alias-bg-layer-3: #30363c;
+  --dsw-alias-bg-layer-4: #383f44;
+  --dsw-alias-label-primary: #e4e7e3;
+  --dsw-alias-label-primary-dimmed: #c5cbc8;
+  --dsw-alias-label-secondary: #b9c1bd;
+  --dsw-alias-label-tertiary: #a0aaa6;
+  --dsw-alias-label-caption: #a0a8a6;
+  --dsw-alias-label-dimmed: #909a96;
+  --dsw-alias-button-elevated-fill: #24292e;
+  --dsw-alias-button-floating-fill: #24292e;
+  --dsw-alias-button-floating-hover: #30363c;
+  --dsw-alias-button-tool-bar-fill: rgba(255,255,255,.1);
+  --dsw-alias-button-tool-bar-hover: rgba(255,255,255,.16);
+  --dsw-alias-menu-icon: #c5cbc8;
+  --dsw-alias-link: #fff44f;
+  --dsw-specific-sidebar-fill: #1a1d1f;
+  color: #e4e7e3;
+}
+
+/* On macOS the brand plate is a span, and the accessible button is only the
+   native New Session action. Keep its background/foreground paired even if
+   a later host stylesheet supplies an explicit pale button fill. */
+html[data-platform="darwin"] button[aria-label="新建会话"],
+html[data-platform="darwin"] button[aria-label="New session"] {
+  background-color: #24292e !important;
+  color: #f3f4ef !important;
+  -webkit-text-fill-color: #f3f4ef !important;
+  border-color: rgba(255,244,79,.34) !important;
 }
 
 /* ENDFIELD stripe-letters: applied to the SESSION LIST (the region below the
@@ -251,12 +309,18 @@ code {
   #root [style*="grid-template-columns"]:has(> [data-rightbar-col]) > :nth-child(2):has([data-composer-card])
 ) {
   --dsw-alias-bg-base: transparent;
+  --dsw-alias-bg-layer-1: #171b1f;
+  --dsw-alias-bg-layer-2: #20252a;
+  --dsw-alias-bg-layer-3: #2b3035;
+  --dsw-alias-bg-overlay: #242a2f;
   --dsw-alias-label-primary: var(--ef-chat-ink);
   --dsw-alias-label-primary-bluish: var(--ef-yellow);
   --dsw-alias-label-primary-dimmed: var(--ef-chat-ink-secondary);
   --dsw-alias-label-secondary: var(--ef-chat-ink-secondary);
   --dsw-alias-label-tertiary: var(--ef-chat-ink-tertiary);
   --dsw-alias-label-caption: #7f898e;
+  --dsw-alias-state-success-primary: #8eef5b;
+  --dsw-alias-state-error-primary: #ff7979;
   --dsw-alias-markdown-code-block-banner: #171b1f;
   --dsw-alias-markdown-code-block: #0b0e10;
   --dsw-alias-markdown-inline-code: #20252a;
@@ -266,6 +330,7 @@ code {
   --dsw-specific-bubble-highlight: rgba(45, 51, 56, .94);
   --dsw-specific-input-major: var(--ef-composer-surface);
   --dsw-specific-tip: rgba(22, 27, 31, .96);
+  --dsw-specific-menu: #171b1f;
   color: var(--ef-chat-ink);
 }
 
@@ -282,6 +347,72 @@ code {
   color: var(--ef-chat-ink);
 }
 
+/* DSH 0.2.1 renders change summaries, delivered files and plan cards with
+   light static-neutral fills whenever the host is in light mode. The Endfield
+   conversation deliberately remains dark in every mode, so those cards need
+   their own paired surface/foreground palette. These data markers belong to
+   the public component DOM; do not target its build-specific CSS classes. */
+:is([data-changed-files], [data-presented-file], [data-plan-card], [data-tool="schedule_create"]) {
+  color-scheme: dark;
+  --dsw-alias-bg-layer-1: #171b1f;
+  --dsw-alias-label-primary: #f3f5f1;
+  --dsw-alias-label-primary-dimmed: #c7cbc6;
+  --dsw-alias-label-secondary: #c0c6c3;
+  --dsw-alias-label-tertiary: #aeb6b6;
+  --dsw-alias-link: #fff44f;
+  --dsw-alias-state-success-primary: #8eef5b;
+  --dsw-alias-state-error-primary: #ff7979;
+  --dsw-alias-button-floating-fill: #30363c;
+  --dsw-alias-interactive-bg-hover: rgba(255,244,79,.12);
+  border-color: rgba(255,244,79,.24) !important;
+  background: #171b1f !important;
+  color: #f3f5f1 !important;
+}
+
+[data-changed-files] {
+  --changes-fill: #20252a !important;
+  --changes-hover: #30363c !important;
+}
+
+[data-presented-file] {
+  --deliverable-fill: #171b1f !important;
+  --deliverable-hover: #272d32 !important;
+}
+
+[data-plan-card] {
+  --plan-card-fill: #171b1f !important;
+  --plan-card-hover: #272d32 !important;
+}
+
+[data-tool="schedule_create"] {
+  --card-fill: #171b1f !important;
+  --card-hover: #272d32 !important;
+}
+
+:is([data-presented-file], [data-plan-card], [data-tool="schedule_create"]):hover {
+  background: #272d32 !important;
+}
+
+/* The native GoalBar is a separate dock, not a child of the paper composer.
+   Its backdrop and text must therefore agree in light, dark and system mode. */
+[data-goal-bar] {
+  color-scheme: dark;
+  --dsw-specific-menu: #171b1f;
+  --dsw-alias-label-primary: #f3f5f1;
+  --dsw-alias-label-primary-dimmed: #c7cbc6;
+  --dsw-alias-label-secondary: #c0c6c3;
+  --dsw-alias-label-tertiary: #aeb6b6;
+  --dsw-alias-interactive-bg-hover: rgba(255,244,79,.12);
+  color: #f3f5f1;
+}
+
+[data-goal-bar] :is(textarea, input, [contenteditable="true"]) {
+  background: #20252a !important;
+  color: #f3f5f1 !important;
+  -webkit-text-fill-color: #f3f5f1 !important;
+  caret-color: #f3f5f1 !important;
+}
+
 /* The composer is intentionally a light instrument panel even when DSH is in
    dark mode. Re-scope every token consumed by the native composer and its
    Shikitor projection so text, controls, placeholders and refs stay readable
@@ -290,6 +421,7 @@ code {
   [data-slot="conversation"],
   #root [style*="grid-template-columns"]:has(> [data-rightbar-col]) > :nth-child(2):has([data-composer-card])
 ) [data-composer-card] {
+  color-scheme: light;
   --dsw-alias-label-primary: var(--ef-composer-ink);
   --dsw-alias-label-primary-bluish: #302a00;
   --dsw-alias-label-primary-dimmed: #30363a;
@@ -521,9 +653,17 @@ button[aria-label="Commands"]:hover {
   --dsw-alias-bg-layer-1: #111418;
   --dsw-alias-bg-layer-2: #181c20;
   --dsw-alias-bg-layer-3: #20252a;
+  --dsw-alias-bg-layer-4: #2b3035;
   --dsw-alias-bg-module-platform: #181c20;
   --dsw-alias-bg-multi-select: #22272c;
   --dsw-alias-bg-overlay: #242a2f;
+  /* DSH settings cards use their own semantic fill instead of the generic
+     layer tokens. Leaving these unresolved lets a light host theme inject a
+     paper-white card into this dark local palette while its labels remain
+     light. Models, plugin inventory, agent presets and future Settings cards
+     all consume this public pair, so fix the contrast at the token boundary. */
+  --dsw-alias-settings-card-fill: #181c20;
+  --dsw-alias-settings-card-stroke: rgba(255,244,79,.22);
   --dsw-alias-border-inverted: rgba(255,255,255,.1);
   --dsw-alias-border-inverted2: rgba(255,255,255,.14);
   --dsw-alias-border-l1: rgba(255,244,79,.12);
@@ -542,14 +682,19 @@ button[aria-label="Commands"]:hover {
   --dsw-alias-label-secondary: #b9bfbd;
   --dsw-alias-label-tertiary: #969fa3;
   --dsw-alias-label-caption: #899297;
-  --dsw-alias-label-dimmed: #6f787d;
-  --dsw-alias-label-quaternary: #747d82;
+  --dsw-alias-label-dimmed: #9ba5a9;
+  --dsw-alias-label-quaternary: #9ba5a9;
+  --dsw-alias-link: #fff44f;
+  --dsw-alias-menu-icon: #cbd1ce;
+  --dsw-alias-menu-group-header-fill: #20252a;
   --dsw-alias-label-error: #ff8585;
   --dsw-alias-fill-tsp-secondary: rgba(255,255,255,.09);
   --dsw-alias-button-primary-fill: #fff44f;
   --dsw-alias-button-primary-hover: #e2d800;
   --dsw-alias-button-primary-dimmed: #4b4a29;
   --dsw-alias-button-elevated-fill: #24292e;
+  --dsw-alias-button-tool-bar-fill: rgba(255,255,255,.11);
+  --dsw-alias-button-tool-bar-hover: rgba(255,255,255,.18);
   --dsw-alias-button-floating-fill: #20252a;
   --dsw-alias-button-floating-hover: #30363c;
   --dsw-alias-interactive-bg-active: rgba(255,244,79,.16);
@@ -707,34 +852,18 @@ div:has(> div > div > textarea[placeholder="描述你想要构建的内容"]) {
   --dsw-alias-markdown-inline-code: rgba(17,20,23,.08);
 }
 
-/* Composer input (hero AND active/steering modes): the real field is a
-   CSS-module class (.uV2eYG_input, carries data-phase) whose placeholder color
-   rides --dsw-alias-label-caption. That token stays light on the paper-white
-   composer, so typed text was near-invisible. Force a dark ink palette and a
-   dark caret on every textarea/input inside the conversation slot, and dim the
-   placeholder to a readable grey. This outranks the hero-only
-   textarea[placeholder="描述你想要构建的内容"] rule above. */
-:where(
-  [data-slot="conversation"],
-  #root [style*="grid-template-columns"]:has(> [data-rightbar-col]) > :nth-child(2):has([data-composer-card])
-) textarea:not(.shikitor-input--attached),
-:where(
-  [data-slot="conversation"],
-  #root [style*="grid-template-columns"]:has(> [data-rightbar-col]) > :nth-child(2):has([data-composer-card])
-) input {
+/* Keep dark input ink on the paper composer only. GoalBar's editor and other
+   conversation controls may use dark surfaces; a blanket conversation-wide
+   textarea/input rule would make their text disappear. */
+[data-composer-card] textarea:not(.shikitor-input--attached),
+[data-composer-card] input {
   color: var(--ef-composer-ink) !important;
   caret-color: var(--ef-composer-ink) !important;
   -webkit-text-fill-color: var(--ef-composer-ink) !important;
 }
 
-:where(
-  [data-slot="conversation"],
-  #root [style*="grid-template-columns"]:has(> [data-rightbar-col]) > :nth-child(2):has([data-composer-card])
-) textarea:not(.shikitor-input--attached)::placeholder,
-:where(
-  [data-slot="conversation"],
-  #root [style*="grid-template-columns"]:has(> [data-rightbar-col]) > :nth-child(2):has([data-composer-card])
-) input::placeholder {
+[data-composer-card] textarea:not(.shikitor-input--attached)::placeholder,
+[data-composer-card] input::placeholder {
   color: var(--ef-composer-ink-tertiary) !important;
   opacity: 1;
   -webkit-text-fill-color: var(--ef-composer-ink-tertiary) !important;
@@ -871,31 +1000,49 @@ textarea.shikitor-input--attached::placeholder {
   -webkit-text-fill-color: #111417 !important;
 }
 
-/* 用户问卷 / 计划确认卡片（模型轮询页，class 前缀 Mbwy4a_）。
-   仅作用于 .Mbwy4a_card 内部（它是浅色表面），【绝不】碰
-   [data-slot="conversation"] 全局 label token，故不影响对话区 AI 深色气泡。
-   整改：文字改黑、不加粗；选项序号改明黄（黑圆底衬托，浅底上纯明黄不可见）。 */
-.Mbwy4a_card .Mbwy4a_eyebrow {
-  color: #111417 !important;          /* 前置小标签：浅灰 → 黑 */
-  opacity: 1 !important;
+/* DSH question cards are paper-white even when the conversation exports a
+   light-on-dark palette. Anchor to the component's public request key instead
+   of its build-generated CSS Module class (formerly Mbwy4a_*). Keep every
+   contrast token inside this card so surrounding chat text stays unchanged. */
+[data-question-key] > section {
+  --dsw-alias-label-primary: #111417;
+  --dsw-alias-label-primary-dimmed: #30363a;
+  --dsw-alias-label-secondary: #424a4e;
+  --dsw-alias-label-tertiary: #535c61;
+  --dsw-alias-label-caption: #626b70;
+  --dsw-alias-label-dimmed: #697277;
+  --dsw-alias-bg-overlay: #111417;
+  --dsw-alias-bg-module-platform: #e9ece7;
+  --dsw-alias-interactive-bg-hover: rgba(17,20,23,.07);
+  --dsw-specific-sidebar-nav-item-active-accent: rgba(255,244,79,.7);
+  --dsw-alias-button-info-fill: #111417;
+  color: #111417 !important;
+  background: #f5f6f2 !important;
+  color-scheme: light;
 }
 
-.Mbwy4a_card .Mbwy4a_title {
-  color: #111417 !important;          /* 主问句：浅灰 → 黑 */
+[data-question-key] :is(header, h2, [data-question-scroll], [role="radio"], [role="checkbox"]) {
+  color: #111417 !important;
+  -webkit-text-fill-color: #111417 !important;
 }
 
-.Mbwy4a_card .Mbwy4a_optionLabel {
-  color: #111417 !important;          /* 选项名（强调部分）→ 黑 */
+[data-question-key] [data-question-scroll] [role="radio"] > span:first-child {
+  color: #fff44f !important;
+  -webkit-text-fill-color: #fff44f !important;
+  background: #111417 !important;
+  border: 1px solid #fff44f !important;
 }
 
-.Mbwy4a_card .Mbwy4a_description {
-  color: #5d656a !important;          /* 选项描述：可读中灰，不过浅 */
+[data-question-key] textarea {
+  color: #111417 !important;
+  caret-color: #111417 !important;
+  -webkit-text-fill-color: #111417 !important;
 }
 
-.Mbwy4a_card .Mbwy4a_number {
-  color: #FFF44F !important;          /* 序号：明黄 */
-  background: #111417 !important;     /* 深色圆底衬托 */
-  border-color: #FFF44F !important;   /* 明黄描边 */
+[data-question-key] textarea::placeholder {
+  color: #626b70 !important;
+  -webkit-text-fill-color: #626b70 !important;
+  opacity: 1;
 }
 
 .ef-overlay {
@@ -1692,10 +1839,13 @@ body[data-endfield-booting] [data-dsh-better-sidebar]::before {
 
 [data-dsh-better-sidebar],
 [data-sidebar-right-panel] {
+  color-scheme: dark;
   --dsw-alias-bg-base: #090b0d;
   --dsw-alias-bg-layer-1: rgba(16, 20, 25, .94);
   --dsw-alias-bg-layer-2: rgba(24, 29, 34, .96);
   --dsw-alias-bg-layer-3: rgba(32, 38, 43, .97);
+  --dsw-alias-bg-layer-4: #2b3035;
+  --dsw-alias-bg-document-preview: #171b1f;
   --dsw-alias-border-l1: rgba(255, 244, 79, .16);
   --dsw-alias-border-l2: rgba(255, 244, 79, .28);
   --dsw-alias-border-l2-darkmode-thin: rgba(255, 244, 79, .22);
@@ -1705,13 +1855,21 @@ body[data-endfield-booting] [data-dsh-better-sidebar]::before {
   --dsw-alias-label-primary-dimmed: #c7cbc6;
   --dsw-alias-label-secondary: #aeb4b8;
   --dsw-alias-label-tertiary: #858c92;
-  --dsw-alias-label-caption: #747d82;
-  --dsw-alias-label-dimmed: #555c62;
+  --dsw-alias-label-caption: #a1aaa9;
+  --dsw-alias-label-dimmed: #929ca0;
+  --dsw-alias-link: #fff44f;
+  --dsw-alias-menu-icon: #c7cbc6;
+  --dsw-alias-menu-group-header-fill: #20252a;
   --dsw-alias-brand-primary: var(--ef-yellow);
   --dsw-alias-state-business-primary: var(--ef-yellow);
   --dsw-alias-interactive-bg-active: rgba(255, 244, 79, .14);
   --dsw-alias-interactive-bg-hover: rgba(255, 244, 79, .075);
   --dsw-alias-interactive-bg-hover-solid: #2b3035;
+  --dsw-alias-button-elevated-fill: #24292e;
+  --dsw-alias-button-floating-fill: #20252a;
+  --dsw-alias-button-floating-hover: #30363c;
+  --dsw-alias-button-tool-bar-fill: rgba(255,255,255,.11);
+  --dsw-alias-button-tool-bar-hover: rgba(255,255,255,.18);
   --dsw-specific-input-major: #171b1f;
   --dsw-specific-selector: #20252a;
   --dsw-specific-menu: #1b2024;
@@ -2156,7 +2314,7 @@ button[aria-label="Back to bottom"]:hover {
 
 .ef-objective-header small,
 .ef-objective > small {
-  color: #646c72;
+  color: #aeb6b6;
   font: 600 8px/1.4 "EF Wide", sans-serif;
   letter-spacing: .12em;
 }
@@ -2262,7 +2420,7 @@ button[aria-label="Back to bottom"]:hover {
 .ef-objective-editor small {
   display: block;
   margin-top: 7px;
-  color: #656c72;
+  color: #aeb6b6;
   font: 600 8px/1 "EF Wide", sans-serif;
   letter-spacing: .1em;
 }
@@ -2298,7 +2456,7 @@ button[aria-label="Back to bottom"]:hover {
 
 .ef-objective-actions > span {
   margin-left: auto;
-  color: #737a80;
+  color: #aeb6b6;
   font: 700 8px/1 "EF Wide", sans-serif;
   letter-spacing: .12em;
 }
@@ -2313,7 +2471,7 @@ button[aria-label="Back to bottom"]:hover {
   position: absolute;
   top: 18px;
   left: 18px;
-  color: #626a70;
+  color: #aeb6b6;
 }
 
 .ef-objective-empty-mark {
@@ -2334,7 +2492,7 @@ button[aria-label="Back to bottom"]:hover {
   letter-spacing: .11em;
 }
 
-.ef-objective-empty p { margin: 0 0 13px; color: #7d858a; font-size: 12px; }
+.ef-objective-empty p { margin: 0 0 13px; color: #aeb6b6; font-size: 12px; }
 .ef-objective-empty code {
   border: 1px solid rgba(255,244,79,.22);
   padding: 7px 10px;

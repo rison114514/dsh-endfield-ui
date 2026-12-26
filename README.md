@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rison114514/dsh-endfield-ui/releases"><img src="https://img.shields.io/badge/Release-v1.1.0-795a00?style=flat-square&amp;labelColor=20282b" alt="正式发布版 v1.1.0" /></a>
+  <a href="https://github.com/rison114514/dsh-endfield-ui/releases"><img src="https://img.shields.io/badge/Release-v1.3.0-795a00?style=flat-square&amp;labelColor=20282b" alt="正式发布版 v1.3.0" /></a>
   <a href="#快速开始"><img src="https://img.shields.io/badge/Desktop-macOS%20%7C%20Windows-236f70?style=flat-square&amp;labelColor=20282b" alt="支持 macOS 和 Windows Desktop" /></a>
   <a href="#快速开始"><img src="https://img.shields.io/badge/Web-Profile-236f70?style=flat-square&amp;labelColor=20282b" alt="支持 DSH Web Profile" /></a>
   <a href="https://github.com/rison114514/dsh-endfield-ui/stargazers"><img src="https://img.shields.io/github/stars/rison114514/dsh-endfield-ui?style=flat-square&amp;labelColor=20282b&amp;color=5b686c" alt="GitHub Stars" /></a>
@@ -36,29 +36,29 @@
 
 ## 快速开始
 
-最新**正式发布版**为 `v1.1.0`，可从 [GitHub Releases](https://github.com/rison114514/dsh-endfield-ui/releases) 下载插件包。先安装并启动一次官方 DeepSeek Harness Desktop，再完全退出应用；Windows 还需从系统托盘退出。在应用中通过“管理 dsh 命令…”注册官方 CLI，然后在插件包所在目录执行：
+最新**正式发布版**为 `v1.3.0`，可从 [GitHub Releases](https://github.com/rison114514/dsh-endfield-ui/releases) 下载插件包。先安装并启动一次官方 DeepSeek Harness Desktop，再完全退出应用；Windows 还需从系统托盘退出。在应用中通过“管理 dsh 命令…”注册官方 CLI，然后在插件包所在目录执行：
 
 ```bash
-dsh plugin --profile desktop add dsh-better-sidebar@0.24.1 ./rison-dsh-endfield-ui-1.1.0.tgz
+dsh plugin --profile desktop add dsh-better-sidebar@0.33.0 ./rison-dsh-endfield-ui-1.3.0.tgz
 ```
 
 重新打开 Desktop 即可使用。Web 入口单独安装：
 
 ```bash
-dsh plugin --profile web add dsh-better-sidebar@0.24.1 ./rison-dsh-endfield-ui-1.1.0.tgz
+dsh plugin --profile web add dsh-better-sidebar@0.33.0 ./rison-dsh-endfield-ui-1.3.0.tgz
 dsh web
 ```
 
 ### 兼容说明
 
-| 项目 | `v1.1.0` 正式版基线 |
+| 项目 | `v1.3.0` 正式版基线 |
 | --- | --- |
-| DeepSeek Harness | `0.2.0-rc.2` |
+| DeepSeek Harness | `0.2.2-rc.3` 至 `0.2.x` |
 | Node.js | `>=22.19.0` |
-| dsh-better-sidebar | `0.24.1` |
+| dsh-better-sidebar | `0.33.0` |
 
-> [!WARNING]
-> DSH `0.2.1` 用户请勿安装上述 `1.1.0` 组合。旧版侧栏的 Host 依赖已不兼容，文件区可能出现 HTTP 405。兼容修订尚未正式发布，请以 [Releases](https://github.com/rison114514/dsh-endfield-ui/releases) 的说明为准。
+> [!IMPORTANT]
+> 请使用官方 Desktop 自带的 `dsh` 命令安装到 `desktop` Profile。不同版本的 DSH 与侧栏插件需要匹配；旧版组合可能使文件工作台或会话列表无法显示。
 
 官方 Desktop 使用独立的 `desktop` Profile；普通 npm 全局安装的旧版 `dsh` 不一定能管理它。安装或卸载插件不会删除用户的会话、模型与设置。卸载命令：
 
@@ -82,8 +82,8 @@ RunningHub API 提供模型与工作流 API 服务。可通过[官方 API 页面
 
 ## 项目说明
 
-- 从 `v1.1.0` 起，GitHub Release 只提供插件 `.tgz`。仓库中的 `desktop-app/` 保留为历史实现参考，不再维护独立的 Electron 安装器。
+- 从 `v1.3.0` 起，GitHub Release 只提供插件 `.tgz`。仓库中的 `desktop-app/` 保留为历史实现参考，不再维护独立的 Electron 安装器。
 - 内嵌浏览器受目标网站的 CSP 与 `X-Frame-Options` 限制，必要时可用外部浏览器打开。
-- `dsh-shikitor@1.0.2` 不兼容 DSH 0.2；`v1.1.0` 使用 DSH 原生输入和补全能力。
+- `dsh-shikitor@1.0.2` 不兼容 DSH 0.2；`v1.3.0` 使用 DSH 原生输入和补全能力。
 
 维护与兼容细节见 [HANDOFF.md](./HANDOFF.md)，正式版本变更见 [RELEASE.md](./RELEASE.md)。

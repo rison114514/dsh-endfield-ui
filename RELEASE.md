@@ -1,60 +1,28 @@
-# DSH 终末地风格工作台 — v1.1.0
+# v1.3.0 — 官方 Desktop 插件版
 
-> **非官方同人主题（Unofficial fan-made theme）**：本项目与游戏开发商及 DeepSeek 官方均无关联，不暗示合作或授权。
+本版只发布 `rison-dsh-endfield-ui-1.3.0.tgz` 插件包。请先安装 DeepSeek Harness 官方 macOS 或 Windows Desktop；本仓库不再提供独立桌面可执行程序。
 
-`v1.1.0` 正式迁移到 DeepSeek Harness 官方 Desktop 插件体系，并将兼容基线升级到 DSH `0.2.0-rc.2` 与 `dsh-better-sidebar@0.24.1`。
+## 兼容范围
 
-## 重要变化：改用官方 Desktop
+- DeepSeek Harness Desktop 内置 DSH：`0.2.2-rc.3` 至 `0.2.x`。
+- `dsh-better-sidebar`：安装命令固定 `0.33.0`，与终末地插件同为 Desktop Profile 的直接 bundle。
+- Node.js：`>=22.19.0`。使用官方 Desktop 自带的命令和运行时，不要用另一份全局旧版 `dsh` 管理 Desktop Profile。
+- macOS 已在隔离的 DSH Profile 中完成安装、启动、资源访问和卸载验证；Windows 共用同一个跨平台插件包和官方 Profile 安装机制，发布时未完成 Windows 实机视觉回归。
 
-从本版起，本项目不再维护或发布自建 Electron 桌面 App。Release 只提供终末地插件包：
+## 安装
 
-- `rison-dsh-endfield-ui-1.1.0.tgz`
-
-不再提供 macOS `.app` / `.dmg`、Windows `Setup.exe` 或便携 ZIP。macOS 与 Windows 用户请安装 DeepSeek Harness 官方 Desktop，再把插件安装到其 `desktop` Profile。
-
-官方 macOS Desktop 已完成实机验证。Windows 官方 Desktop 使用相同的 Profile 与插件机制；本项目不再单独维护 Windows 外壳或安装器。
-
-## 核心更新
-
-- 兼容 DSH `0.2.0-rc.2` 与 `dsh-better-sidebar@0.24.1`。
-- 支持官方 Desktop 独立的 `desktop` Profile，并保留 Web Profile 安装方式。
-- 新版右侧工作台接入 DSH 原生侧栏，提供文件、编辑器、浏览器、终端、Git、任务、子代理与 `OBJECTIVE`。
-- 加入终末地工业图标与黄黑工业风工作台适配。
-- 修复右栏收起后的半透明黑色遮罩、开屏黑框、滚动串联、按钮失效和宽度拖拽问题。
-- 修复长文本、换行、斜杠命令、鼠标选区重影、输入卡顿与光标偏移。
-- 完善新会话、审批页、设置派生卡片和浅色 / 深色 / 跟随系统模式的文字可读性。
-- 使用 DSH 官方 Vision 附件链路，移除旧视觉理解插件遗留兼容层。
-- `OBJECTIVE` 继续使用原生 Goal projection，与 `/goal` 和 GoalBar 保持同一份状态。
-
-## 官方 Desktop 安装
-
-先启动一次官方 Desktop，再完全退出（Windows 还需退出系统托盘），并通过 App 的“管理 dsh 命令…”确保终端中的 `dsh` 来自官方 Desktop。随后在插件包所在目录执行：
+启动一次官方 Desktop 后完全退出；Windows 还需从系统托盘退出。通过应用的“管理 dsh 命令…”注册内置命令，在下载目录运行：
 
 ```bash
-dsh plugin --profile desktop add dsh-better-sidebar@0.24.1 ./rison-dsh-endfield-ui-1.1.0.tgz
+dsh plugin --profile desktop add dsh-better-sidebar@0.33.0 ./rison-dsh-endfield-ui-1.3.0.tgz
 ```
 
-重新打开官方 Desktop 即可生效。普通 npm 版旧 `dsh` 不能代替官方 Desktop 的内置命令管理 `desktop` Profile。
+重新打开 Desktop。Web 用户可将 `desktop` 改成 `web`，并另行启动 `dsh web`。
 
-## Web 安装
+## 本版内容
 
-```bash
-dsh plugin --profile web add dsh-better-sidebar@0.24.1 ./rison-dsh-endfield-ui-1.1.0.tgz
-dsh web
-```
+- 整理浅色、深色和跟随系统外观的文字、按钮、输入框与文件预览对比度。
+- 更新原生右侧工作台、Goal 卡片和输入布局适配。
+- 保留独立的 Host 静态资源服务与 Client 主题适配；不修改 DSH 核心文件。
 
-卸载只移除对应 Profile 的插件，不删除 Session、模型或用户设置：
-
-```bash
-dsh plugin --profile desktop remove @rison/dsh-endfield-ui dsh-better-sidebar
-```
-
-## 已知限制
-
-- 内嵌浏览器仍受目标网站 CSP / `X-Frame-Options` 限制。
-- `dsh-shikitor@1.0.2` 的兼容范围止于 DSH `<0.2.0`，本版使用 DSH 原生输入与补全能力。
-- DSH 或 better-sidebar 升级后应先重新验证，再调整精确版本映射。
-
-## SHA-256
-
-- `rison-dsh-endfield-ui-1.1.0.tgz`：`4f7a9619e475f70e0a43deb63e3984e8c8c3154d21c4aa548562a65dc66fa70f`
+本包不包含本机另外开发的完成提示音、失败提示音草案或独立 Electron App。

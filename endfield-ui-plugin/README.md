@@ -4,7 +4,7 @@
 
 `@rison/dsh-endfield-ui` 是一个**不修改 DeepSeek Harness 核心源码**的双端 Cordis 工作台插件：Host 端通过 `/endfield-ui/*` 提供本地视觉素材，Client 端使用官方 Theme Token、会话 projection 和公开插件服务构建终末地工业风外观。
 
-1.1.0 面向 **DSH 0.2.0-rc.2** 兼容线，并精确配套 `dsh-better-sidebar@0.24.1`。better-sidebar 与终末地适配层由同一条官方命令安装为两个 Profile 根级 bundle，支持 DeepSeek Harness 官方 macOS / Windows Desktop 与 Web。终末地客户端对 `betterSidebar` 使用可选服务注入：侧栏缺失时视觉层仍能启动，不会让整个应用卡在 pending。0.24.1 已接入 DSH 原生右侧栏并将终端交还宿主，因此不再需要 `node-pty` 构建授权。`dsh-shikitor@1.0.2` 的 peer 范围止于 DSH `<0.2.0`，不再自动安装或挂载；输入补全使用 DSH 原生能力。
+1.3.0 插件包面向官方 DeepSeek Harness Desktop 的 DSH `0.2.2-rc.3` 至 `0.2.x` 运行时，配套 `dsh-better-sidebar@0.33.0`。macOS 与 Windows 使用同一个 `.tgz` 插件包，通过各自官方 Desktop 的 `desktop` Profile 安装。本插件不包含可执行程序或独立桌面外壳。
 
 0.6.0 起逐步形成当前视觉基线：右侧对话栏使用低透明度 Ardot 工业网格，白色侧栏加入等高线纹理，输入区「命令」按钮改为柠檬黄，右下角改为读取 dsh 原生 projection 的上下文进度环。
 
@@ -15,7 +15,7 @@
 先启动一次 DeepSeek Harness 官方 Desktop，再完全退出（Windows 还需退出系统托盘），并通过官方 App 的“管理 dsh 命令…”注册其内置 CLI。从 GitHub Release 下载插件 tarball 后执行：
 
 ```bash
-dsh plugin --profile desktop add dsh-better-sidebar@0.24.1 ./rison-dsh-endfield-ui-1.1.0.tgz
+dsh plugin --profile desktop add dsh-better-sidebar@0.33.0 ./rison-dsh-endfield-ui-1.3.0.tgz
 ```
 
 重新打开官方 Desktop 后自动生效。普通 npm 旧版 `dsh` 可能无法管理独立的 `desktop` Profile。
@@ -23,7 +23,7 @@ dsh plugin --profile desktop add dsh-better-sidebar@0.24.1 ./rison-dsh-endfield-
 ## Web 安装
 
 ```bash
-dsh plugin --profile web add dsh-better-sidebar@0.24.1 ./rison-dsh-endfield-ui-1.1.0.tgz
+dsh plugin --profile web add dsh-better-sidebar@0.33.0 ./rison-dsh-endfield-ui-1.3.0.tgz
 dsh web
 ```
 
@@ -33,16 +33,16 @@ dsh web
 
 ```bash
 # 升级 / 修复组合层
-dsh plugin --profile web add dsh-better-sidebar@0.24.1 ./rison-dsh-endfield-ui-1.1.0.tgz
+dsh plugin --profile web add dsh-better-sidebar@0.33.0 ./rison-dsh-endfield-ui-1.3.0.tgz
 
 # 卸载（恢复 dsh 原生前端，用户数据不受影响）
 dsh plugin --profile web remove @rison/dsh-endfield-ui dsh-better-sidebar
 
 # 重新安装（在 tarball 所在目录执行）
-dsh plugin --profile web add dsh-better-sidebar@0.24.1 ./rison-dsh-endfield-ui-1.1.0.tgz
+dsh plugin --profile web add dsh-better-sidebar@0.33.0 ./rison-dsh-endfield-ui-1.3.0.tgz
 ```
 
-## 1.1.0 工作台能力
+## 1.3.0 工作台能力
 
 - 右侧 better-sidebar：文件管理、快速编辑、内嵌浏览器、终端、Git、任务与子代理。新会话默认只打开 Explorer，其余页面从 `+` 菜单打开。
 - DSH 原生输入能力负责文件、会话、Skills 与命令补全；不再挂载与 0.1.2 runtime 不兼容的 Shikitor 浏览器模块。
@@ -58,7 +58,7 @@ dsh plugin --profile web add dsh-better-sidebar@0.24.1 ./rison-dsh-endfield-ui-1
 ### 上游限制
 
 - better-sidebar 的内嵌浏览器使用 sandbox iframe；被目标站点 CSP 或 `X-Frame-Options` 拒绝时，请使用其“在外部浏览器打开”。
-- 终端由 DSH 0.2 原生右侧栏提供。better-sidebar 0.24.1 自身不再依赖 `node-pty`，插件安装不需要构建授权。
+- 终端由 DSH 0.2 原生右侧栏提供。better-sidebar 0.33.0 自身不再依赖 `node-pty`，插件安装不需要构建授权。
 
 ## 干净环境验证
 
@@ -68,7 +68,7 @@ dsh plugin --profile web add dsh-better-sidebar@0.24.1 ./rison-dsh-endfield-ui-1
 DSH_TEST_HOME="$(mktemp -d)"
 export DSH_HOME="$DSH_TEST_HOME"
 
-dsh plugin --profile web add dsh-better-sidebar@0.24.1 ./rison-dsh-endfield-ui-1.1.0.tgz
+dsh plugin --profile web add dsh-better-sidebar@0.33.0 ./rison-dsh-endfield-ui-1.3.0.tgz
 dsh --profile web
 ```
 
@@ -109,4 +109,4 @@ dsh --profile web
 
 ## 兼容性
 
-1.1.0 只对 **DSH 0.2.0-rc.2 + Node >=22.19.0** 做隔离构建验证。`dsh-better-sidebar` 精确锁定 `0.24.1`，并必须作为 Web Profile 的直接 bundle 安装。工作台样式仅依赖 better-sidebar 公开的 `[data-dsh-better-sidebar]` / `[data-dsh-panel-host]` 根标记和公开尺寸变量 `--dsh-sidebar-width` / `--dsh-sidebar-height`，不依赖其 CSS Module 哈希类名，也不覆盖上游面板定位。Vision 模型必须在 `llm-deepseek.models` 中声明 `inputModalities: [text, image]`，由新版 DSH 原生附件服务发送图片。
+1.3.0 插件包面向 **DSH 0.2.2-rc.3 至 0.2.x + Node >=22.19.0**。`dsh-better-sidebar` 精确锁定 `0.33.0`，并必须作为 Profile 的直接 bundle 安装。工作台样式仅依赖 better-sidebar 公开的 `[data-dsh-better-sidebar]` / `[data-dsh-panel-host]` 根标记和公开尺寸变量 `--dsh-sidebar-width` / `--dsh-sidebar-height`，不依赖其 CSS Module 哈希类名，也不覆盖上游面板定位。Vision 模型必须在 `llm-deepseek.models` 中声明 `inputModalities: [text, image]`，由新版 DSH 原生附件服务发送图片。
